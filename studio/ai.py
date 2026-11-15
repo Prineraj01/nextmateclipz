@@ -28,6 +28,15 @@ PROVIDERS = {
     "ollama": ("Ollama (on this machine)", "http://127.0.0.1:11434/v1", "openai", "https://ollama.com", "llama3.1"),
     "custom": ("Custom (OpenAI-compatible)", "", "openai", "", ""),
 }
+POPULAR_MODELS = {
+    "gemini": ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.5-flash-lite", "gemini-3.1-flash-lite", "gemini-1.5-flash", "gemini-1.5-pro"],
+    "openai": ["gpt-4o-mini", "gpt-4o", "o3-mini", "gpt-4-turbo"],
+    "xai": ["grok-4", "grok-2", "grok-2-mini"],
+    "groq": ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768"],
+    "openrouter": ["google/gemini-2.5-flash", "openai/gpt-4o-mini", "meta-llama/llama-3.3-70b-instruct"],
+    "anthropic": ["claude-3-5-sonnet-latest", "claude-3-5-haiku-latest", "claude-3-opus-latest"],
+    "ollama": ["llama3.1", "mistral", "qwen2.5"],
+}
 ALIASES = {"google": "gemini", "grok": "xai", "claude": "anthropic", "local": "ollama"}
 NO_KEY = {"ollama", "custom"}       # a model running on your own machine needs no key
 
@@ -99,7 +108,7 @@ def public() -> dict:
     return {"provider": c["provider"], "models": c["models"], "base_url": c["base_url"], "has_key": bool(c["key"]),
             "key_hint": c["key"][-4:] if len(c["key"]) >= 12 else "", "ready": ready(), "label": label(),
             "saved_here": bool(_from_dashboard().get("provider")),
-            "providers": [{"id": k, "label": v[0], "address": v[1], "needs_key": k not in NO_KEY, "key_url": v[3], "example": v[4]}
+            "providers": [{"id": k, "label": v[0], "address": v[1], "needs_key": k not in NO_KEY, "key_url": v[3], "example": v[4], "popular_models": POPULAR_MODELS.get(k, [])}
                           for k, v in PROVIDERS.items()]}
 
 
@@ -150,11 +159,14 @@ def list_models(provider_id=None, address=None, with_key=None) -> list:
         raise ValueError("Enter the service's address first.")
     how = PROVIDERS[p][2]
     if how == "gemini":
-        r = httpx.get(base, params={"pageSize": 200}, headers={"x-goog-api-key": k}, timeout=20)
+        url = base if base.endswith("/models") else f"{base}/models"
+        r = httpx.get(url, params={"pageSize": 200}, headers={"x-goog-api-key": k} if k else {}, timeout=20)
     elif how == "anthropic":
-        r = httpx.get(f"{base}/models", params={"limit": 200}, headers={"x-api-key": k, "anthropic-version": "2023-06-01"}, timeout=20)
+        url = f"{base}/models" if not base.endswith("/models") else base
+        r = httpx.get(url, params={"limit": 200}, headers={"x-api-key": k, "anthropic-version": "2023-06-01"}, timeout=20)
     else:
-        r = httpx.get(f"{base}/models", headers={"Authorization": f"Bearer {k}"} if k else {}, timeout=20)
+        url = f"{base}/models" if not base.endswith("/models") else base
+        r = httpx.get(url, headers={"Authorization": f"Bearer {k}"} if k else {}, timeout=20)
     if r.status_code != 200:
         raise AIError(f"HTTP {r.status_code} {r.text[:200].replace(k or chr(0), '<key>')}")
     data = r.json()

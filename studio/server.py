@@ -1214,8 +1214,11 @@ def ai_usage():
 
 # ---------------------------------------------------------------- the AI key and model, set from the dashboard
 # Only the owner (or an admin, when accounts are on) reaches these. The key is never sent back to the page.
-def _ai_error(e) -> str:
-    return safe.friendly(e, 300).replace(ai.key() or "\0", "<key>")
+def _ai_error(e, extra_key=None) -> str:
+    msg = safe.friendly(e, 300).replace(ai.key() or "\0", "<key>")
+    if extra_key and isinstance(extra_key, str) and len(extra_key) >= 4:
+        msg = msg.replace(extra_key, "<key>")
+    return msg
 
 
 @app.get("/api/ai")
@@ -1247,7 +1250,7 @@ def ai_models(request: Request, body: dict = Body(default={})):
     except ValueError as e:
         raise HTTPException(400, str(e))
     except Exception as e:  # noqa: BLE001
-        raise HTTPException(502, "The service did not give its list of models. Check the key, or type the model yourself. " + _ai_error(e)[:160])
+        raise HTTPException(502, "The service did not give its list of models. Check the key, or type the model yourself. " + _ai_error(e, body.get("key"))[:160])
 
 
 @app.post("/api/ai/test")

@@ -1750,8 +1750,49 @@ img.av { object-fit: cover; }
 .set-body { min-width: 0; animation: rise .25s ease both; }
 .ai-form { display: grid; gap: 18px; max-width: 560px; }
 .ai-form select { width: 100%; }
-.ai-form .with { display: flex; gap: 8px; }
+.ai-form .with { display: flex; gap: 8px; position: relative; align-items: stretch; }
 .ai-form .with input { flex: 1; min-width: 0; }
+.model-picker-container { position: relative; flex: 1; min-width: 0; }
+.model-input-box { position: relative; display: flex; align-items: center; width: 100%; }
+.model-input-box input { width: 100%; padding-right: 36px !important; cursor: pointer; }
+.model-toggle-btn {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 30px; height: 30px; display: grid; place-items: center;
+  background: transparent; border: 0; border-radius: 6px;
+  color: var(--faint); cursor: pointer; transition: all .15s ease; z-index: 2;
+}
+.model-toggle-btn:hover { color: #FFFFFF; background: rgba(148, 163, 184, 0.15); }
+.model-toggle-btn svg { width: 14px; height: 14px; transition: transform .2s ease; }
+.model-picker-container.open .model-toggle-btn svg { transform: rotate(180deg); color: var(--cyan); }
+.model-dropdown-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 70;
+  max-height: 300px; background: #151D2E; border: 1px solid rgba(139, 92, 246, 0.35);
+  border-radius: 12px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(139, 92, 246, 0.2);
+  display: flex; flex-direction: column; overflow: hidden; opacity: 0; visibility: hidden;
+  transform: translateY(-6px); pointer-events: none; transition: opacity .18s ease, transform .18s ease, visibility .18s;
+}
+.model-picker-container.open .model-dropdown-menu { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+.model-search-wrap { padding: 8px 10px; border-bottom: 1px solid var(--line); background: #192438; }
+.model-search-wrap input {
+  height: 34px !important; padding: 0 10px !important; font-size: 13px;
+  background: #151D2E !important; border: 1px solid var(--line-2) !important;
+  border-radius: 6px !important; color: #FFFFFF !important;
+}
+.model-items-list { overflow-y: auto; max-height: 220px; padding: 6px; display: flex; flex-direction: column; gap: 2px; scrollbar-width: thin; }
+.model-opt {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  padding: 8px 12px; border: 0; border-radius: 8px; background: transparent;
+  color: #CBD5E1; font-size: 13px; font-family: inherit; font-weight: 500;
+  text-align: left; cursor: pointer; transition: all .15s ease;
+}
+.model-opt:hover, .model-opt:focus-visible { background: rgba(139, 92, 246, 0.16); color: #FFFFFF; }
+.model-opt.selected { background: rgba(139, 92, 246, 0.25); color: #FFFFFF; font-weight: 600; border: 1px solid rgba(139, 92, 246, 0.4); }
+.model-opt .m-tick { color: var(--cyan); display: none; margin-left: 8px; flex: none; }
+.model-opt.selected .m-tick { display: inline-block; }
+.model-empty { padding: 20px 14px; text-align: center; color: var(--dim); font-size: 13px; line-height: 1.4; }
+.model-empty.error { color: #FB7185; }
+#btnFindModels { position: relative; min-width: 110px; }
+#btnFindModels .working { margin: 0; padding: 0; background: transparent; color: inherit; }
 .ai-form .hint { font-size: 12px; font-weight: 400; color: var(--dim); }
 .ai-form .hint a { color: #06D6C9; font-weight: 600; text-decoration: none; }
 .ai-form .hint a:hover { color: #A78BFA; text-decoration: underline; }
@@ -3833,6 +3874,81 @@ const setTabs = () => [
   ...(S.status.accounts === false ? [] : [["profile", "Profile", "user", "Your name, email and how you sign in"],
                                           ["security", "Security", "lock", "Password and signing out"]]),
   ["apps", "Connected apps", "plug", "Where your clips get posted"]];
+
+function renderModelList(filterText = "") {
+  const list = $("#modelItemsList");
+  if (!list) return;
+  const prov = $("#ai_provider")?.value || S.ai?.provider || "gemini";
+  const curVal = ($("#ai_model")?.value || "").split(",")[0].trim();
+  const models = S.aiModels?.[prov] || [];
+  const q = (filterText || $("#modelSearchInput")?.value || "").toLowerCase().trim();
+  const filtered = q ? models.filter(m => m.toLowerCase().includes(q)) : models;
+
+  if (S.aiModelsLoading && !models.length) {
+    list.innerHTML = `<div class="model-empty"><span class="working"><i></i></span>Discovering models from ${esc(prov)}...</div>`;
+    return;
+  }
+  if (!filtered.length) {
+    if (q) {
+      list.innerHTML = `<div class="model-empty">No models match "${esc(q)}".<br><button type="button" class="btn sm" style="margin-top:10px" data-act="usecustommodel" data-m="${esc(q)}">Use "${esc(q)}"</button></div>`;
+    } else {
+      list.innerHTML = `<div class="model-empty">No models loaded yet.<br><small style="color:var(--dim);margin-top:4px;display:block">Click "Find models" to fetch live from ${esc(prov)}.</small></div>`;
+    }
+    return;
+  }
+
+  list.innerHTML = filtered.map(m => {
+    const isSel = m === curVal;
+    return `<button type="button" class="model-opt ${isSel ? "selected" : ""}" data-act="pickmodel" data-m="${esc(m)}">
+      <span>${esc(m)}</span>
+      <span class="m-tick">${ic("check")}</span>
+    </button>`;
+  }).join("");
+}
+
+async function fetchAiModels(silent = false) {
+  const btn = $("#btnFindModels");
+  const prov = $("#ai_provider")?.value || "gemini";
+  const base = $("#ai_base")?.value || "";
+  const key = $("#ai_key")?.value || "";
+  const provObj = S.ai?.providers?.find(x => x.id === prov);
+  const provName = provObj?.label || prov;
+
+  S.aiModelsLoading = true;
+  if (!silent && btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<span class="working"><i></i></span>Finding...`;
+  }
+  renderModelList();
+
+  try {
+    const r = await send("/api/ai/models", {provider: prov, base_url: base, key: key});
+    S.aiModels = S.aiModels || {};
+    S.aiModels[prov] = r.models || [];
+    renderModelList();
+    if (!silent) {
+      $("#modelPickerWrap")?.classList.add("open");
+      toast(r.models.length ? `${r.models.length} models found for ${provName}. Select one below.` : `No models returned by ${provName}. Type a model id manually.`, r.models.length ? "ok" : "");
+    }
+  } catch (err) {
+    const msg = (err.message || "").replace(key || "\0", "<key>");
+    if (!silent) {
+      $("#modelPickerWrap")?.classList.add("open");
+      const list = $("#modelItemsList");
+      if (list) {
+        list.innerHTML = `<div class="model-empty error"><b>Failed to discover models</b><br><span>${esc(msg)}</span><br><small style="color:var(--dim);margin-top:6px;display:block">Enter a valid API key, or type the model id directly.</small></div>`;
+      }
+      toast(msg ? `Error: ${msg}` : "Could not fetch models. Check API key.", "bad");
+    }
+  } finally {
+    S.aiModelsLoading = false;
+    if (!silent && btn) {
+      btn.disabled = false;
+      btn.innerHTML = `<span class="btn-text">Find models</span>`;
+    }
+  }
+}
+
 function aiHints() {
   const k = S.ai, sel = $("#ai_provider"); if (!k || !sel) return;
   const pv = k.providers.find(x => x.id === sel.value) || k.providers[0], same = pv.id === k.provider;
@@ -3852,17 +3968,52 @@ async function drawSettings() {
   try {
     if (tab === "ai") {
       const k = S.ai = await api("/api/ai");
+      S.aiModels = S.aiModels || {};
+      for (const p of (k.providers || [])) {
+        if (!S.aiModels[p.id] && p.popular_models?.length) {
+          S.aiModels[p.id] = [...p.popular_models];
+        }
+      }
+      if (k.models?.length && S.aiModels[k.provider]) {
+        for (const m of k.models) {
+          if (!S.aiModels[k.provider].includes(m)) S.aiModels[k.provider].unshift(m);
+        }
+      }
       body.innerHTML = `<section class="set-sec"><h2>AI</h2><p class="help">NextMate Clipz uses an AI model to pick the moments worth clipping and to write hooks, titles and captions. Use your own key from any of these services. You pay that service directly. Without a key, clips are picked by loudness.</p>
           <div class="ai-state">${k.ready ? `<span class="pill ok">${ic("check")}Ready</span><span class="sub">${esc(k.label)} · ${esc(k.models[0] || "")}</span>` : `<span class="pill warn">Not set up</span><span class="sub">Choose a service, paste your key and pick a model.</span>`}</div>
           <div class="ai-form">
             <label class="f">AI service<select id="ai_provider">${k.providers.map(x => `<option value="${esc(x.id)}" ${x.id === k.provider ? "selected" : ""}>${esc(x.label)}</option>`).join("")}</select></label>
             <label class="f">Key<input id="ai_key" type="password" autocomplete="off" spellcheck="false"><span class="hint" id="ai_keyhint"></span></label>
             <label class="f" id="ai_basewrap">Address<input id="ai_base" value="${esc(k.base_url || "")}" spellcheck="false"><span class="hint">Where the service answers. Only needed for a custom service.</span></label>
-            <label class="f">Model<span class="with"><input id="ai_model" list="ai_models" value="${esc(k.models.join(", "))}" spellcheck="false"><button class="btn" type="button" data-act="aimodels">Find models</button></span>
-              <datalist id="ai_models"></datalist><span class="hint">A fast, inexpensive model is the right choice. Add a second one after a comma to fall back on.</span></label>
+            <label class="f">Model
+              <div class="with">
+                <div class="model-picker-container" id="modelPickerWrap">
+                  <div class="model-input-box">
+                    <input id="ai_model" value="${esc(k.models.join(", "))}" autocomplete="off" spellcheck="false" placeholder="Select or type model">
+                    <button type="button" class="model-toggle-btn" data-act="togglemodelmenu" aria-label="Toggle model dropdown" title="Select a model">
+                      ${ic("caret").replace("<svg", '<svg class="car"')}
+                    </button>
+                  </div>
+                  <div class="model-dropdown-menu" id="modelDropdownMenu">
+                    <div class="model-search-wrap">
+                      <input type="text" id="modelSearchInput" placeholder="Search models..." autocomplete="off">
+                    </div>
+                    <div class="model-items-list" id="modelItemsList"></div>
+                  </div>
+                </div>
+                <button class="btn" type="button" data-act="aimodels" id="btnFindModels">
+                  <span class="btn-text">Find models</span>
+                </button>
+              </div>
+              <span class="hint">A fast, inexpensive model is the right choice. Click the dropdown or type a custom model. Add a second one after a comma to fall back on.</span>
+            </label>
           </div>
           <div class="row" style="margin-top:20px"><button class="btn primary" data-act="aisave">Save and test</button>${k.ready ? `<button class="btn" data-act="aitest">Test again</button>` : ""}</div></section>`;
       aiHints();
+      renderModelList();
+      if (k.has_key) {
+        fetchAiModels(true);
+      }
     }
     if (tab === "profile") {
       const joined = me.created_at ? new Date(me.created_at * 1000).toLocaleDateString([], {day: "numeric", month: "long", year: "numeric"}) : "";
@@ -4033,7 +4184,7 @@ document.addEventListener("dragleave", () => $(".composer")?.classList.remove("o
 document.addEventListener("drop", e => { const a = $(".composer"); if (a) { e.preventDefault(); a.classList.remove("over"); attach(e.dataTransfer.files); } });
 document.addEventListener("change", async e => {
   const t = e.target;
-  if (t.id === "ai_provider") { $("#ai_models").innerHTML = ""; if (S.ai && t.value !== S.ai.provider) { $("#ai_model").value = ""; $("#ai_base").value = ""; } return aiHints(); }
+  if (t.id === "ai_provider") { $("#modelPickerWrap")?.classList.remove("open"); if (S.ai && t.value !== S.ai.provider) { $("#ai_model").value = ""; $("#ai_base").value = ""; } aiHints(); renderModelList(); return; }
   if (t.dataset.sel) {
     const k = t.dataset.sel;
     if (t.checked) sel().add(k); else sel().delete(k);
@@ -4060,14 +4211,34 @@ document.addEventListener("click", async e => {
   if (b.tagName === "A") e.preventDefault();
   try {
     if (a === "go") { closePops(); return go(d.v, d.tab); }
+    if (a === "togglemodelmenu") {
+      const wrap = $("#modelPickerWrap");
+      if (!wrap) return;
+      const isOpen = wrap.classList.toggle("open");
+      if (isOpen) {
+        renderModelList();
+        const prov = $("#ai_provider")?.value || "gemini";
+        if (!S.aiModels?.[prov]?.length && !S.aiModelsLoading) {
+          fetchAiModels(false);
+        } else {
+          $("#modelSearchInput")?.focus();
+        }
+      }
+      return;
+    }
+    if (a === "pickmodel" || a === "usecustommodel") {
+      const m = d.m;
+      if (m && $("#ai_model")) {
+        $("#ai_model").value = m;
+        $("#ai_model").dispatchEvent(new Event("input", {bubbles: true}));
+        $("#ai_model").dispatchEvent(new Event("change", {bubbles: true}));
+      }
+      $("#modelPickerWrap")?.classList.remove("open");
+      $("#ai_model")?.focus();
+      return;
+    }
     if (a === "aimodels") {
-      b.disabled = true;
-      try {
-        const r = await send("/api/ai/models", {provider: $("#ai_provider").value, base_url: $("#ai_base").value, key: $("#ai_key").value});
-        $("#ai_models").innerHTML = r.models.map(m => `<option value="${esc(m)}">`).join("");
-        toast(r.models.length ? `${r.models.length} models found. Click the model box to pick one.` : "The service listed no models. Type the model yourself.", r.models.length ? "ok" : "");
-        if (r.models.length) $("#ai_model").focus();
-      } finally { b.disabled = false; }
+      await fetchAiModels(false);
       return;
     }
     if (a === "aisave" || a === "aitest") {
@@ -4282,6 +4453,39 @@ $("#main").addEventListener("scroll", () => $(".topbar").classList.toggle("stuck
   if (S.status.tour && !$("#formdlg").open) setTimeout(startTour, 500);   // once, the first time someone signs in
   checkNew(true);
   setInterval(async () => { try { S.status = await api("/api/status"); drawShell(); if (S.view === "overview") drawOverview(); checkNew(); } catch {} }, 15000);
+
+document.addEventListener("click", e => {
+  const mi = e.target.closest("#ai_model");
+  if (mi) {
+    const wrap = $("#modelPickerWrap");
+    if (wrap && !wrap.classList.contains("open")) {
+      wrap.classList.add("open");
+      renderModelList();
+      const prov = $("#ai_provider")?.value || "gemini";
+      if (!S.aiModels?.[prov]?.length && !S.aiModelsLoading) {
+        fetchAiModels(false);
+      } else {
+        $("#modelSearchInput")?.focus();
+      }
+    }
+    return;
+  }
+  if (!e.target.closest("#modelPickerWrap") && !e.target.closest("#btnFindModels")) {
+    $("#modelPickerWrap")?.classList.remove("open");
+  }
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "modelSearchInput") {
+    renderModelList(e.target.value);
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("#modelPickerWrap")?.classList.contains("open")) {
+    $("#modelPickerWrap").classList.remove("open");
+    $("#ai_model")?.focus();
+  }
+});
+
 })();
 </script>
 </body>
