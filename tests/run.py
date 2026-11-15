@@ -25,7 +25,7 @@ def main() -> int:
            "NextMate Clipz_ACCOUNTS": "1",                   # these tests are about people signing in; tests/test_local.py covers the default
            # nothing outside this machine is contacted: no AI, no email, no Google sign-in
            "NextMate Clipz_SMTP_HOST": "", "NextMate Clipz_VERIFY_EMAIL": "1",   # the tests cover the confirm-your-email rule
-           "GOOGLE_CLIENT_ID": "", "GOOGLE_CLIENT_SECRET": "", "GOOGLE_CLIENT_FILE": "", "PYTHONUNBUFFERED": "1",
+           "GOOGLE_CLIENT_ID": "", "GOOGLE_CLIENT_SECRET": "", "GOOGLE_CLIENT_FILE": "", "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8",
            "NextMate Clipz_AI_KEY": "", "NextMate Clipz_AI_KEY_FILE": "", "NextMate Clipz_AI_MODELS": "",
            "NextMate Clipz_UPLOAD_PART_MB": "5", "NextMate Clipz_MAX_UPLOAD_MB": "64"}
     log = data / "server.log"

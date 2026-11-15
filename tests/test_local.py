@@ -6,8 +6,8 @@ import sys
 import tempfile
 
 os.environ["NextMate Clipz_DATA"] = tempfile.mkdtemp(prefix="pc-local-")
-os.environ.update(DATABASE_URL="", NextMate Clipz_ACCOUNTS="0", NextMate Clipz_AI_PROVIDER="gemini", NextMate Clipz_AI_MODELS="", NextMate Clipz_AI_KEY="",
-                  NextMate Clipz_AI_KEY_FILE="", NextMate Clipz_AI_BASE_URL="", NextMate Clipz_PUBLIC_URL="http://127.0.0.1:8765")
+os.environ.update({"DATABASE_URL": "", "NextMate Clipz_ACCOUNTS": "0", "NextMate Clipz_AI_PROVIDER": "gemini", "NextMate Clipz_AI_MODELS": "", "NextMate Clipz_AI_KEY": "",
+                  "NextMate Clipz_AI_KEY_FILE": "", "NextMate Clipz_AI_BASE_URL": "", "NextMate Clipz_PUBLIC_URL": "http://127.0.0.1:8765"})
 sys.path.insert(0, ".")
 from fastapi.testclient import TestClient  # noqa: E402
 

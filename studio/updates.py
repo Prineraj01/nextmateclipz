@@ -15,7 +15,7 @@ import httpx
 
 from . import config
 
-REPO = (config.env("NextMate Clipz_UPDATE_REPO") or "haziqahmedqasmi/NextMate Clipz").strip().strip("/")
+REPO = (config.env("NextMate Clipz_UPDATE_REPO") or "haziqahmedqasmi/NextMate-Clipz").strip().strip("/")
 BRANCH = (config.env("NextMate Clipz_UPDATE_BRANCH") or "main").strip()
 ON = config.env("NextMate Clipz_UPDATE_CHECK", "1") != "0" and bool(re.fullmatch(r"[\w.\-]+/[\w.\-]+", REPO))
 EVERY = 6 * 3600

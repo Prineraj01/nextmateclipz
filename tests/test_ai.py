@@ -7,7 +7,7 @@ import tempfile
 
 os.environ["NextMate Clipz_DATA"] = tempfile.mkdtemp(prefix="pc-ai-")
 os.environ["DATABASE_URL"] = ""
-os.environ.update(NextMate Clipz_AI_PROVIDER="gemini", NextMate Clipz_AI_MODELS="model-a, model-b", NextMate Clipz_AI_KEY="test-key-123456", NextMate Clipz_AI_BASE_URL="")
+os.environ.update({"NextMate Clipz_AI_PROVIDER": "gemini", "NextMate Clipz_AI_MODELS": "model-a, model-b", "NextMate Clipz_AI_KEY": "test-key-123456", "NextMate Clipz_AI_BASE_URL": ""})
 sys.path.insert(0, ".")
 from studio import ai, auth, brain, config, ctx, db, usage  # noqa: E402
 

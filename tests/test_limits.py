@@ -5,7 +5,7 @@ os.environ["NextMate Clipz_DATA"] = tempfile.mkdtemp(prefix="pc-lim-")
 for k in ("NextMate Clipz_MAX_LIVE_PER_USER", "NextMate Clipz_MAX_JOBS_PER_USER", "NextMate Clipz_MAX_UPLOAD_MB", "NextMate Clipz_MAX_VIDEO_HOURS",
           "NextMate Clipz_MAX_LIVE_HOURS", "NextMate Clipz_MAX_USER_GB", "NextMate Clipz_MAX_CREATORS"):
     os.environ.pop(k, None)
-os.environ.update(DATABASE_URL="", NextMate Clipz_MAX_LIVE="20")
+os.environ.update({"DATABASE_URL": "", "NextMate Clipz_MAX_LIVE": "20"})
 sys.path.insert(0, ".")
 from studio import auth, config, creators, ctx, db, live, load
 db.init()

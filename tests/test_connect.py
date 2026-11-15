@@ -3,9 +3,9 @@ stand-ins answering the way their documentation says, so nothing leaves this mac
 import json, os, sys, tempfile, time
 from urllib.parse import parse_qs, urlparse
 os.environ["NextMate Clipz_DATA"] = tempfile.mkdtemp(prefix="pc-connect-")
-os.environ.update(DATABASE_URL="", NextMate Clipz_ACCOUNTS="1", NextMate Clipz_PUBLIC_URL="https://clips.example.com", NextMate Clipz_VERIFY_EMAIL="0",
-                  GOOGLE_CLIENT_ID="", GOOGLE_CLIENT_SECRET="", GOOGLE_CLIENT_FILE="", NextMate Clipz_IG_APP_ID="", NextMate Clipz_IG_APP_SECRET="",
-                  NextMate Clipz_TIKTOK_CLIENT_KEY="", NextMate Clipz_TIKTOK_CLIENT_SECRET="")
+os.environ.update({"DATABASE_URL": "", "NextMate Clipz_ACCOUNTS": "1", "NextMate Clipz_PUBLIC_URL": "https://clips.example.com", "NextMate Clipz_VERIFY_EMAIL": "0",
+                  "GOOGLE_CLIENT_ID": "", "GOOGLE_CLIENT_SECRET": "", "GOOGLE_CLIENT_FILE": "", "NextMate Clipz_IG_APP_ID": "", "NextMate Clipz_IG_APP_SECRET": "",
+                  "NextMate Clipz_TIKTOK_CLIENT_KEY": "", "NextMate Clipz_TIKTOK_CLIENT_SECRET": ""})
 sys.path.insert(0, ".")
 from pathlib import Path
 import sqlalchemy as sa

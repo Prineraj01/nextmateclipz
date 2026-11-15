@@ -3,7 +3,7 @@ so nothing leaves this machine), and only the owner is told."""
 import json, os, sys, tempfile
 from pathlib import Path
 os.environ["NextMate Clipz_DATA"] = tempfile.mkdtemp(prefix="pc-upd-")
-os.environ.update(DATABASE_URL="", NextMate Clipz_ACCOUNTS="0", NextMate Clipz_PUBLIC_URL="http://127.0.0.1:8765", NextMate Clipz_AI_KEY="", NextMate Clipz_AI_MODELS="")
+os.environ.update({"DATABASE_URL": "", "NextMate Clipz_ACCOUNTS": "0", "NextMate Clipz_PUBLIC_URL": "http://127.0.0.1:8765", "NextMate Clipz_AI_KEY": "", "NextMate Clipz_AI_MODELS": ""})
 sys.path.insert(0, ".")
 from fastapi.testclient import TestClient
 from studio import config, db, server, updates
