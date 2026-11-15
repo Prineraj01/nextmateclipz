@@ -8,52 +8,146 @@
 <link rel="canonical" href="{{SITE}}/{{PAGE_PATH}}">
 <meta name="robots" content="index,follow">
 <link rel="icon" type="image/svg+xml" href="/brand/nextmate-clipz.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--brand:#FF8B33;--ink:#2A1A12;--deep:#A9480A;--muted:#F7F4F1;--line:#EEE8E4;--text:#211813;--dim:#6D6159;--faint:#A0948C;color-scheme:light}
+:root{
+  --bg-deep:#080B14;--bg-main:#0D1220;--bg-surface:#111827;
+  --surface-low:#151D2E;--surface-mid:#192438;--surface-high:#202C40;
+  --brand:#8B5CF6;--brand-hi:#A78BFA;--brand-press:#7C3AED;--brand-glow:rgba(139,92,246,0.35);
+  --cyan:#06D6C9;--cyan-glow:rgba(6,214,201,0.3);
+  --blue:#3B82F6;--pink:#F472B6;--lime:#A3E635;
+  --text:#F8FAFC;--dim:#CBD5E1;--faint:#94A3B8;--muted-text:#64748B;
+  --line:rgba(148,163,184,0.12);--line-2:rgba(148,163,184,0.18);
+  --r-xl:20px;--r-lg:16px;--r:12px;--r-sm:8px;
+  color-scheme:dark;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--text);font:16px/1.7 "Geist","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--deep)}
-header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:2}
-.bar{max-width:860px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.bar img{height:30px;display:block}
-.bar nav{margin-left:auto;display:flex;gap:2px;padding:3px;background:var(--muted);border-radius:10px;overflow-x:auto;max-width:100%}
-.bar nav a{font-size:14px;font-weight:600;color:var(--dim);text-decoration:none;padding:6px 12px;border-radius:8px;white-space:nowrap;transition:background-color .15s ease,color .15s ease}
-.bar nav a:hover{background:#EDE3DB;color:var(--text)}
-body[data-page=privacy] nav a[href="/privacy"],body[data-page=terms] nav a[href="/terms"],
-body[data-page=acceptable-use] nav a[href="/acceptable-use"]{background:var(--brand);color:var(--ink)}
-main{max-width:860px;margin:0 auto;padding:40px 20px 80px}
-article{display:none}
-body[data-page=privacy] #privacy,body[data-page=terms] #terms,body[data-page=acceptable-use] #acceptable-use{display:block}
-h1{font-size:clamp(30px,4vw,40px);line-height:1.15;letter-spacing:-.03em;margin:0 0 6px;color:var(--ink)}
-.updated{color:var(--faint);font-size:14px;margin:0 0 28px}
-h2{font-size:19px;letter-spacing:-.01em;margin:34px 0 8px;color:var(--ink)}
-p,li{color:#3B2E27}
-ul{padding-left:20px}
-li{margin:4px 0}
-.box{background:var(--muted);border-radius:12px;padding:16px 18px;margin:18px 0}
-.caps{font-weight:600}
-footer.site{background:#1E1612;color:#B9A597;padding:56px 0 28px;font-size:14px}
-footer.site .fwrap{max-width:1160px;margin:0 auto;padding:0 24px}
-footer.site .fgrid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:32px}
-footer.site .fbrand img{height:30px;display:block;margin-bottom:14px}
-footer.site .fbrand p{max-width:300px;line-height:1.6;margin:0 0 18px;color:#B9A597}
-footer.site .fbrand a.fcta{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;background:#FF8B33;color:#2A1A12;font-weight:600;text-decoration:none;transition:background-color .15s ease}
-footer.site .fbrand a.fcta:hover{background:#FF9A4C}
-footer.site h4{font-size:13px;font-weight:600;color:#fff;margin:4px 0 14px}
-footer.site ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
-footer.site ul a{color:#B9A597;text-decoration:none;transition:color .15s ease}
-footer.site ul a:hover{color:#FF8B33}
-footer.site .fbottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:44px;padding-top:20px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:#8C7B70}
-@media (max-width:760px){footer.site .fgrid{grid-template-columns:1fr 1fr}footer.site .fbrand{grid-column:1/-1}}
 html{scroll-behavior:smooth}
-article{animation:legalin .35s ease both}
-@keyframes legalin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body{
+  margin:0;background:var(--bg-deep);color:var(--text);
+  font:16px/1.75 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;
+  background:radial-gradient(circle at 15% 10%, rgba(139,92,246,0.12), transparent 45%),
+             radial-gradient(circle at 85% 30%, rgba(6,214,201,0.08), transparent 40%);
+  pointer-events:none;z-index:0;
+}
+a{color:var(--cyan);text-decoration:none;transition:color .15s}
+a:hover{color:#fff;text-decoration:underline}
+
+header{
+  position:sticky;top:0;z-index:20;
+  background:rgba(13,18,32,0.8);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.bar{max-width:960px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.bar img{height:34px;width:auto;display:block}
+.bar nav{
+  margin-left:auto;display:flex;gap:4px;padding:4px;
+  background:var(--surface-low);border:1px solid var(--line);
+  border-radius:12px;overflow-x:auto;max-width:100%;
+}
+.bar nav a{
+  font-size:13px;font-weight:600;color:var(--faint);
+  text-decoration:none;padding:7px 16px;border-radius:8px;
+  white-space:nowrap;transition:all .18s ease;
+}
+.bar nav a:hover{color:#fff;background:rgba(255,255,255,0.06)}
+body[data-page=privacy] nav a[href="/privacy"],
+body[data-page=terms] nav a[href="/terms"],
+body[data-page=acceptable-use] nav a[href="/acceptable-use"]{
+  background:linear-gradient(135deg, #8B5CF6, #3B82F6);
+  color:#fff;box-shadow:0 2px 10px var(--brand-glow);
+}
+
+main{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:48px 24px 96px}
+article{
+  display:none;background:var(--surface-low);border:1px solid var(--line);
+  border-radius:var(--r-xl);padding:44px 48px;
+  box-shadow:0 20px 40px -15px rgba(0,0,0,0.5);
+  animation:legalin .35s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes legalin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){article{animation:none}}
+body[data-page=privacy] #privacy,body[data-page=terms] #terms,body[data-page=acceptable-use] #acceptable-use{display:block}
+
+h1{
+  font-family:"Plus Jakarta Sans","Inter",sans-serif;
+  font-size:clamp(30px,4vw,42px);line-height:1.15;letter-spacing:-.03em;
+  margin:0 0 8px;color:#fff;
+}
+.updated{color:var(--faint);font-size:14px;margin:0 0 32px;display:flex;align-items:center;gap:8px}
+.updated::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+h2{
+  font-family:"Plus Jakarta Sans","Inter",sans-serif;
+  font-size:20px;letter-spacing:-.01em;margin:38px 0 12px;color:#fff;
+}
+p,li{color:var(--dim);font-size:15px;line-height:1.7}
+ul{padding-left:22px;margin:12px 0 20px}
+li{margin:6px 0}
+li b{color:#fff}
+.box{
+  background:rgba(6,214,201,0.06);border:1px solid rgba(6,214,201,0.25);
+  border-left:4px solid var(--cyan);border-radius:var(--r);
+  padding:16px 20px;margin:22px 0;color:var(--dim);
+}
+.caps{font-weight:600;color:var(--text)}
+
+footer.site{
+  position:relative;z-index:1;background:var(--bg-main);
+  border-top:1px solid var(--line);color:var(--faint);
+  padding:64px 0 32px;font-size:14px;
+}
+footer.site .fwrap{max-width:1160px;margin:0 auto;padding:0 24px}
+footer.site .fgrid{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:40px}
+footer.site .fbrand img{height:34px;width:auto;display:block;margin-bottom:16px}
+footer.site .fbrand p{max-width:320px;line-height:1.6;margin:0 0 20px;color:var(--faint);font-size:14px}
+footer.site .fbrand a.fcta{
+  display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 20px;
+  border-radius:var(--r-sm);
+  background:linear-gradient(135deg, #8B5CF6, #3B82F6);
+  color:#fff;font-weight:600;text-decoration:none;
+  box-shadow:0 4px 14px var(--brand-glow);transition:all .18s ease;
+}
+footer.site .fbrand a.fcta:hover{
+  background:linear-gradient(135deg, #9D74FF, #4F93FF);
+  transform:translateY(-1px);box-shadow:0 6px 20px rgba(139,92,246,0.45);
+}
+footer.site h4{
+  font-family:"Plus Jakarta Sans","Inter",sans-serif;
+  font-size:13px;font-weight:700;color:#fff;margin:4px 0 16px;
+  text-transform:uppercase;letter-spacing:0.04em;
+}
+footer.site ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}
+footer.site ul a{color:var(--faint);text-decoration:none;transition:color .15s ease}
+footer.site ul a:hover{color:#fff}
+footer.site .fbottom{
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:48px;padding-top:24px;border-top:1px solid var(--line);
+  font-size:13px;color:var(--muted-text);
+}
+@media (max-width:760px){
+  article{padding:28px 20px;border-radius:var(--r-lg)}
+  footer.site .fgrid{grid-template-columns:1fr 1fr}
+  footer.site .fbrand{grid-column:1/-1}
+}
 </style>
 </head>
 <body data-page="{{PAGE}}">
-<header><div class="bar"><a href="/" aria-label="NextMate Clipz home"><img src="/brand/nextmate-clipz.png" alt="NextMate Clipz" width="32" height="32"></a>
-  <nav aria-label="Legal pages"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/acceptable-use">Acceptable use</a></nav></div></header>
+<header>
+  <div class="bar">
+    <a href="/" aria-label="NextMate Clipz home"><img src="/brand/nextmate-clipz.png" alt="NextMate Clipz"></a>
+    <nav aria-label="Legal pages">
+      <a href="/terms">Terms</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/acceptable-use">Acceptable use</a>
+    </nav>
+  </div>
+</header>
 <main>
 
 <!-- ============================================================ TERMS -->
@@ -216,9 +310,9 @@ article{animation:legalin .35s ease both}
 </main>
 <footer class="site"><div class="fwrap">
   <div class="fgrid">
-    <div class="fbrand"><a href="/" aria-label="NextMate Clipz home"><img src="/brand/nextmate-clipz.png" alt="NextMate Clipz" width="32" height="32"></a>
+    <div class="fbrand"><a href="/" aria-label="NextMate Clipz home"><img src="/brand/nextmate-clipz.png" alt="NextMate Clipz"></a>
       <p>AI clipping for Twitch, Kick and YouTube streams. Captioned vertical clips while the stream is still live. Free and open source.</p>
-      <a class="fcta" href="/signup">Sign up</a></div>
+      <a class="fcta" href="/signup">Get Started</a></div>
     <div><h4>Product</h4><ul><li><a href="/#how">How it works</a></li><li><a href="/#features">Features</a></li><li><a href="/#live">Live clipping</a></li><li><a href="/#open">Open source</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
     <div><h4>Get started</h4><ul><li><a href="/signup">Create an account</a></li><li><a href="/login">Sign in</a></li><li><a href="/reset">Reset password</a></li></ul></div>
     <div><h4>Legal</h4><ul><li><a href="/terms">Terms of Service</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/acceptable-use">Acceptable Use</a></li></ul></div>
@@ -227,7 +321,6 @@ article{animation:legalin .35s ease both}
 </div></footer>
 <script>document.querySelectorAll(".fy").forEach(e => e.textContent = new Date().getFullYear());</script>
 <script>
-// switch between the three pages in place: a short fade, the address and title follow
 const TITLES = {terms: "Terms of Service", privacy: "Privacy Policy", "acceptable-use": "Acceptable Use Policy"};
 function showLegal(page, push) {
   if (!TITLES[page]) return false;

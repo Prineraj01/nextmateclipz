@@ -8,97 +8,217 @@
 <link rel="icon" type="image/svg+xml" href="/brand/nextmate-clipz.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--brand:#FF8B33;--brand-hi:#FF9A4C;--ink:#2A1A12;--soft:#FFF2E8;--line-b:#FFD9BC;--deep:#A9480A;
-  --frame:#1E1612;--frame-2:#2C221D;--frame-text:#F4EEEA;--frame-dim:#A99A91;
-  --muted:#F7F4F1;--line:#EEE8E4;--line-2:#E1D9D3;--text:#211813;--dim:#6D6159;--faint:#A0948C;--bad:#D3343F;--bad-soft:#FDECEE;
-  --r-lg:16px;--r:12px;--r-sm:8px;color-scheme:light}
+:root{
+  --bg-deep:#080B14;--bg-main:#0D1220;--bg-surface:#111827;
+  --surface-low:#151D2E;--surface-mid:#192438;--surface-high:#202C40;
+  --brand:#8B5CF6;--brand-hi:#A78BFA;--brand-press:#7C3AED;--brand-glow:rgba(139,92,246,0.35);
+  --cyan:#06D6C9;--cyan-glow:rgba(6,214,201,0.3);
+  --blue:#3B82F6;--pink:#F472B6;--lime:#A3E635;
+  --text:#F8FAFC;--dim:#CBD5E1;--faint:#94A3B8;--muted-text:#64748B;
+  --line:rgba(148,163,184,0.12);--line-2:rgba(148,163,184,0.18);
+  --bad:#F43F5E;--bad-soft:rgba(244,63,94,0.14);
+  --good:#06D6C9;--good-soft:rgba(6,214,201,0.14);
+  --r-xl:20px;--r-lg:16px;--r:12px;--r-sm:8px;
+  color-scheme:dark;
+}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
-body{margin:0;background:#fff;color:var(--text);font:16px/1.55 "Geist","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{
+  margin:0;min-height:100vh;
+  background:radial-gradient(ellipse 80% 60% at 15% 10%, rgba(139,92,246,0.18), transparent 60%),
+             radial-gradient(ellipse 60% 50% at 85% 85%, rgba(6,214,201,0.12), transparent 50%),
+             linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-main) 100%);
+  color:var(--text);font:15px/1.55 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.15fr);
+  position:relative;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;
+  background-image:linear-gradient(to right, rgba(148,163,184,0.03) 1px, transparent 1px),
+                   linear-gradient(to bottom, rgba(148,163,184,0.03) 1px, transparent 1px);
+  background-size:40px 40px;pointer-events:none;z-index:0;
+}
 h1,h2,h3,p{margin:0}
+h1,h2{font-family:"Plus Jakarta Sans","Inter",sans-serif}
 a{color:inherit}
 svg{width:18px;height:18px;flex:none;fill:currentColor}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:var(--r);border:1px solid var(--line-2);background:#fff;color:var(--text);
-  font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
-.btn:hover{background:var(--muted);border-color:#D4CAC3}
-.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--ink)}
-.btn.primary:hover{background:var(--brand-hi);border-color:var(--brand-hi)}
-.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}.btn.dark:hover{background:#3A2C25;border-color:#3A2C25}
-.btn.sm{height:38px;padding:0 14px;font-size:14px}
-.btn.lg{height:52px;padding:0 26px;font-size:16px}
-.btn:disabled{opacity:.5;cursor:default}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);background:var(--frame)}
-.side{color:var(--frame-text);padding:40px 48px;display:flex;flex-direction:column;justify-content:space-between;min-height:100vh}
-.side img{height:38px}
-.side h1{font-size:clamp(30px,3.2vw,42px);line-height:1.1;letter-spacing:-.03em;font-weight:700;color:#fff;max-width:440px}
-.side h1 em{font-style:normal;color:var(--brand)}
-.side ul{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-direction:column;gap:14px;color:var(--frame-dim);font-size:16px}
-.side li{display:flex;gap:12px;align-items:flex-start}.side li svg{color:var(--brand);margin-top:3px}
-.side small{color:var(--frame-dim);font-size:13px}
-.main{background:#fff;margin:8px 8px 8px 0;border-radius:var(--r-lg);display:grid;place-items:center;padding:32px 20px}
-.card{width:100%;max-width:400px}
-.card h2{font-size:28px;font-weight:700;letter-spacing:-.03em;color:var(--ink)}
-.card>p{color:var(--dim);margin:8px 0 26px}
-form{display:flex;flex-direction:column;gap:16px}
-label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:600;color:var(--dim)}
-input{height:46px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:#fff;font:inherit;color:var(--text);outline:none;transition:border-color .15s ease,background-color .15s ease}
-input:hover{border-color:#D4CAC3}input:focus{border-color:var(--brand);background:#fff}
-input:focus-visible{outline:none}
-input::placeholder{color:var(--faint)}
-.btn{width:100%;height:48px}
-.or{display:flex;align-items:center;gap:14px;color:var(--faint);font-size:13px;margin:20px 0}
-.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
-.err{display:none;background:var(--bad-soft);color:var(--bad);padding:11px 14px;border-radius:var(--r);font-size:14px;font-weight:500}
-.err.on{display:block}
-.swap{margin-top:22px;text-align:center;color:var(--dim);font-size:15px}
-.swap a{color:var(--deep);font-weight:600;text-decoration:none}.swap a:hover{text-decoration:underline}
-.hint{font-size:13px;color:var(--faint);font-weight:400}
-.pwrow{display:flex;justify-content:space-between;align-items:baseline}
-.pwrow a{font-size:13px;font-weight:600;color:var(--deep);text-decoration:none}.pwrow a:hover{text-decoration:underline}
-.legal{margin-top:14px;font-size:12px;color:var(--faint);text-align:center;line-height:1.5}
-.legal a{color:var(--dim)}
-.g{width:20px;height:20px}
+.side{
+  position:relative;z-index:1;color:var(--text);padding:48px 56px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  min-height:100vh;border-right:1px solid var(--line);
+  background:rgba(13,18,32,0.45);backdrop-filter:blur(20px);
+}
+.brand-link{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
+.brand-link img{height:36px;width:auto;display:block}
+.side-core{margin:auto 0;padding:36px 0}
+.badge-pill{
+  display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;
+  padding:4px 12px;border-radius:999px;background:rgba(139,92,246,0.14);
+  border:1px solid rgba(139,92,246,0.28);color:var(--brand-hi);margin-bottom:20px;
+  letter-spacing:0.02em;text-transform:uppercase;
+}
+.badge-pill i{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.side h1{
+  font-size:clamp(32px,3.4vw,44px);line-height:1.12;letter-spacing:-0.03em;
+  font-weight:700;color:#fff;max-width:480px;
+}
+.side h1 em{
+  font-style:normal;
+  background:linear-gradient(135deg, #8B5CF6 0%, #06D6C9 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.side ul{
+  list-style:none;padding:0;margin:32px 0 0;
+  display:flex;flex-direction:column;gap:16px;color:var(--dim);font-size:15px;
+}
+.side li{
+  display:flex;gap:14px;align-items:center;
+  padding:12px 16px;border-radius:var(--r);
+  background:rgba(21,29,46,0.5);border:1px solid var(--line);
+}
+.side li .icon-box{
+  width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg, rgba(139,92,246,0.2), rgba(6,214,201,0.15));
+  display:grid;place-items:center;color:var(--cyan);flex:none;
+}
+.side small{color:var(--muted-text);font-size:13px}
+.side small a{color:var(--faint);text-decoration:none;transition:color .15s}
+.side small a:hover{color:var(--text);text-decoration:underline}
+
+.main{
+  position:relative;z-index:1;display:grid;place-items:center;
+  padding:40px 24px;min-height:100vh;
+}
+.card{
+  width:100%;max-width:420px;
+  background:var(--surface-low);
+  border:1px solid var(--line-2);border-radius:var(--r-xl);
+  padding:36px 32px;
+  box-shadow:0 20px 40px -15px rgba(0,0,0,0.6), 0 0 40px -10px rgba(139,92,246,0.15);
+  backdrop-filter:blur(20px);
+  animation:fadein .35s cubic-bezier(.16,1,.3,1);
+}
+@keyframes fadein{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .mobile-logo{display:none}
-@media (max-width:860px){body{grid-template-columns:1fr;background:#fff}.side{display:none}.main{margin:0;border-radius:0;min-height:100vh;align-content:center}.mobile-logo{display:block;height:34px;margin-bottom:28px}}
+.card h2{font-size:26px;font-weight:700;letter-spacing:-0.03em;color:#fff}
+.card>p{color:var(--faint);margin:8px 0 24px;font-size:14px}
+
+form{display:flex;flex-direction:column;gap:18px}
+label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:600;color:var(--dim)}
+input{
+  height:46px;padding:0 14px;border-radius:var(--r-sm);
+  border:1px solid var(--line-2);background:rgba(13,18,32,0.7);
+  font:inherit;color:#fff;outline:none;
+  transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
+}
+input:hover{border-color:rgba(148,163,184,0.3);background:rgba(17,24,39,0.85)}
+input:focus{
+  border-color:var(--brand);background:rgba(17,24,39,0.95);
+  box-shadow:0 0 0 3px var(--brand-glow), 0 0 16px rgba(139,92,246,0.2);
+}
+input::placeholder{color:var(--muted-text)}
+
+.hint{font-size:12px;color:var(--muted-text);font-weight:400}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  height:46px;padding:0 22px;border-radius:var(--r-sm);border:1px solid var(--line-2);
+  background:var(--surface-mid);color:var(--text);font:inherit;font-weight:600;font-size:14px;
+  cursor:pointer;text-decoration:none;white-space:nowrap;
+  transition:all .18s cubic-bezier(.16,1,.3,1);
+  box-shadow:0 2px 6px rgba(0,0,0,0.2);
+}
+.btn.primary{
+  background:linear-gradient(135deg, #8B5CF6 0%, #6366F1 50%, #3B82F6 100%);
+  border:0;color:#fff;
+  box-shadow:0 4px 18px var(--brand-glow), inset 0 1px 1px rgba(255,255,255,0.25);
+}
+.btn.primary:hover{
+  background:linear-gradient(135deg, #9D74FF 0%, #7075FF 50%, #4F93FF 100%);
+  box-shadow:0 6px 24px rgba(139,92,246,0.5), inset 0 1px 1px rgba(255,255,255,0.35);
+  transform:translateY(-1px);
+}
+.btn.primary:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+
+.err{
+  display:none;background:var(--bad-soft);border:1px solid rgba(244,63,94,0.3);
+  color:#FECDD3;padding:12px 14px;border-radius:var(--r-sm);
+  font-size:13px;font-weight:500;line-height:1.4;
+}
+.err.on{display:block;animation:fadein .2s ease}
+
+.okbox{
+  background:var(--good-soft);border:1px solid rgba(6,214,201,0.3);
+  color:#A7F3D0;padding:16px 18px;border-radius:var(--r);
+  font-size:14px;line-height:1.5;box-shadow:0 0 20px -5px rgba(6,214,201,0.2);
+}
+
+.swap{margin-top:24px;text-align:center;color:var(--faint);font-size:14px}
+.swap a{color:var(--cyan);font-weight:600;text-decoration:none;transition:color .15s}
+.swap a:hover{color:#fff;text-decoration:underline}
+
+@media (max-width:860px){
+  body{grid-template-columns:1fr}
+  .side{display:none}
+  .main{padding:32px 16px}
+  .card{border-radius:var(--r-lg);padding:28px 20px;border-color:var(--line)}
+  .mobile-logo{display:block;height:34px;margin-bottom:24px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <aside class="side">
-  <a href="/" aria-label="NextMate Clipz home"><img src="/brand/nextmate-clipz.png" alt="NextMate Clipz"></a>
-  <div>
+  <a href="/" class="brand-link" aria-label="NextMate Clipz home">
+    <img src="/brand/nextmate-clipz.png" alt="NextMate Clipz">
+  </a>
+  <div class="side-core">
+    <div class="badge-pill"><i></i> Security Portal</div>
     <h1>Clips from every stream, <em>without watching all of it.</em></h1>
     <ul>
-      <li><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Records live streams and clips them as they happen</span></li>
-      <li><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Vertical shorts with word-by-word captions and a hook</span></li>
-      <li><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Free and open source: runs on your own AI key</span></li>
+      <li>
+        <div class="icon-box"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm0-160a72,72,0,1,0,72,72A72.08,72.08,0,0,0,128,56Zm0,128a56,56,0,1,1,56-56A56.06,56.06,0,0,1,128,184Z"/></svg></div>
+        <span>Records live streams &amp; clips moments automatically</span>
+      </li>
+      <li>
+        <div class="icon-box"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M157.73,113.13A8,8,0,0,1,159.82,102L227.48,55.7a8,8,0,0,1,9,13.21l-67.67,46.3a7.92,7.92,0,0,1-4.51,1.4A8,8,0,0,1,157.73,113.13Zm80.87,85.09a8,8,0,0,1-11.12,2.08L136,137.7,93.49,166.78a36,36,0,1,1-9-13.19L121.83,128,84.44,102.41a35.86,35.86,0,1,1,9-13.19l143,97.87A8,8,0,0,1,238.6,198.22ZM80,180a20,20,0,1,0-5.86,14.14A19.85,19.85,0,0,0,80,180ZM74.14,90.13a20,20,0,1,0-28.28,0A19.85,19.85,0,0,0,74.14,90.13Z"/></svg></div>
+        <span>Vertical 9:16 shorts with word-by-word synced captions</span>
+      </li>
+      <li>
+        <div class="icon-box"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z"/></svg></div>
+        <span>Free and open source: powered by your own AI keys</span>
+      </li>
     </ul>
   </div>
-  <small>© <span id="year"></span> NextMate Clipz · <a href="/privacy" style="color:inherit">Privacy</a> · <a href="/terms" style="color:inherit">Terms</a></small>
+  <small>© <span id="year"></span> NextMate Clipz · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></small>
 </aside>
-<main class="main"><div class="card">
-  <a href="/"><img class="mobile-logo" src="/brand/nextmate-clipz.png" alt="NextMate Clipz"></a>
-  <h2 id="h">Reset your password</h2><p id="p">Enter the email you signed up with and we'll send you a link to choose a new password.</p>
-  <form id="ask" novalidate>
-    <div class="err" id="err" role="alert"></div>
-    <label>Email<input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-    <button class="btn primary" id="go1">Send reset link</button>
-  </form>
-  <div id="sent" hidden><div class="okbox">If there's an account for that email, a reset link is on its way. It works for one hour. Check your spam folder if you don't see it.</div></div>
-  <form id="set" novalidate hidden>
-    <div class="err" id="err2" role="alert"></div>
-    <label>New password<input id="pw" type="password" autocomplete="new-password" required minlength="8"><span class="hint">At least 8 characters.</span></label>
-    <label>Type it again<input id="pw2" type="password" autocomplete="new-password" required minlength="8"></label>
-    <button class="btn primary" id="go2">Save new password</button>
-  </form>
-  <p class="swap"><a href="/login">Back to sign in</a></p>
-</div></main>
-<style>.okbox{background:#E9F6EE;color:#1F7A4D;padding:14px 16px;border-radius:var(--r);font-size:15px;line-height:1.5}</style>
+<main class="main">
+  <div class="card">
+    <a href="/"><img class="mobile-logo" src="/brand/nextmate-clipz.png" alt="NextMate Clipz"></a>
+    <h2 id="h">Reset your password</h2>
+    <p id="p">Enter the email you signed up with and we'll send you a link to choose a new password.</p>
+    <form id="ask" novalidate>
+      <div class="err" id="err" role="alert"></div>
+      <label>Email<input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <button class="btn primary" id="go1">Send reset link</button>
+    </form>
+    <div id="sent" hidden>
+      <div class="okbox">If there's an account for that email, a reset link is on its way. It works for one hour. Check your spam folder if you don't see it.</div>
+    </div>
+    <form id="set" novalidate hidden>
+      <div class="err" id="err2" role="alert"></div>
+      <label>New password<input id="pw" type="password" autocomplete="new-password" required minlength="8"><span class="hint">At least 8 characters.</span></label>
+      <label>Type it again<input id="pw2" type="password" autocomplete="new-password" required minlength="8"></label>
+      <button class="btn primary" id="go2">Save new password</button>
+    </form>
+    <p class="swap"><a href="/login">Back to sign in</a></p>
+  </div>
+</main>
 <script>
 document.getElementById("year").textContent = new Date().getFullYear();
 const q = new URLSearchParams(location.search), token = q.get("t");
