@@ -4050,8 +4050,8 @@ async function drawSettings() {
       const ok = S.status.connect || {}, admin = me.is_admin;
       const setup = admin ? await api("/api/apps").catch(() => null) : null;
       const GUIDE = {
-        youtube: ["https://console.cloud.google.com/apis/credentials", "Google Cloud",
-          ["Create a project and turn on <b>YouTube Data API v3</b>.", "Create an <b>OAuth client ID</b> of type <b>Web application</b>.",
+        youtube: ["https://console.cloud.google.com/apis/library/youtube.googleapis.com?project=820340083236", "Google Cloud",
+          ["Open <a href=\"https://console.cloud.google.com/apis/library/youtube.googleapis.com?project=820340083236\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--accent);text-decoration:underline\"><b>YouTube Data API v3</b></a> and click the blue <b>ENABLE</b> button.", "Create an <b>OAuth client ID</b> of type <b>Web application</b>.",
            "Add the address below under <b>Authorised redirect URIs</b>.", "Paste its Client ID and Client secret here."],
           "Until Google verifies your app, people see a warning when they connect, and uploads stay private."],
         instagram: ["https://developers.facebook.com/apps", "Meta for Developers",
