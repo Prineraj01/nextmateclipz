@@ -295,9 +295,38 @@ def remove(aid):
         _write("accounts.json", [a for a in _all() if a["id"] != aid])
 
 
+def _format_error(r, what: str) -> str:
+    try:
+        data = r.json()
+        if isinstance(data, dict):
+            # Google / YouTube Data API v3 error format: {"error": {"code": 403, "message": "...", "errors": [...]}}
+            err = data.get("error")
+            if isinstance(err, dict):
+                msg = err.get("message", "")
+                reasons = [e.get("reason", "") for e in err.get("errors", []) if isinstance(e, dict)]
+                if "accessNotConfigured" in reasons or "has not been used in project" in msg or "is disabled" in msg:
+                    return (
+                        f"{what}: YouTube Data API v3 is not enabled in your Google Cloud project (820340083236). "
+                        "Please enable YouTube Data API v3 in Google Cloud Console and retry."
+                    )
+                if "quotaExceeded" in reasons or "dailyLimitExceeded" in reasons:
+                    return f"{what}: YouTube API daily quota exceeded. Please check your quota limits in Google Cloud Console."
+                if msg:
+                    return f"{what} failed ({r.status_code}): {msg}"
+            elif isinstance(err, str):
+                desc = data.get("error_description") or err
+                if err == "invalid_grant":
+                    return f"{what}: Sign-in expired or was revoked in Google. Please reconnect your YouTube account."
+                return f"{what} failed ({r.status_code}): {desc}"
+    except Exception:
+        pass
+    text = (r.text or "").strip()
+    return f"{what} failed ({r.status_code}): {text[:250]}"
+
+
 def _check(r, what):
     if r.status_code >= 400:
-        raise RuntimeError(f"{what} failed ({r.status_code}): {r.text[:300]}")
+        raise RuntimeError(_format_error(r, what))
     return r
 
 
@@ -311,29 +340,64 @@ def _youtube_finish(code: str) -> dict:
     tok = _check(httpx.post("https://oauth2.googleapis.com/token", data={
         "code": code, "client_id": cid, "client_secret": secret,
         "redirect_uri": redirect_for("youtube"), "grant_type": "authorization_code"}, timeout=30), "Google sign-in").json()
-    if "refresh_token" not in tok:
-        raise ValueError("Google did not return a long-lived sign-in. Remove NextMate Clipz's access in your Google account and connect again.")
-    ch = _check(httpx.get("https://www.googleapis.com/youtube/v3/channels", params={"part": "snippet", "mine": "true"},
-                          headers={"Authorization": f"Bearer {tok['access_token']}"}, timeout=30), "Reading the channel").json()
+    access_token = tok.get("access_token", "")
+    ch = _check(httpx.get("https://www.googleapis.com/youtube/v3/channels", params={"part": "snippet,statistics", "mine": "true"},
+                          headers={"Authorization": f"Bearer {access_token}"}, timeout=30), "Reading the channel").json()
     if not ch.get("items"):
         raise ValueError("That Google account has no YouTube channel. Create one on YouTube, then connect again.")
     item = ch["items"][0]
-    acc = {"id": f"yt_{item['id']}", "platform": "youtube", "name": item["snippet"]["title"], "added": time.time(),
-           "refresh_token": tok["refresh_token"], "access_token": tok["access_token"],
+    aid = f"yt_{item['id']}"
+
+    refresh_token = tok.get("refresh_token")
+    if not refresh_token:
+        existing = get(aid)
+        if existing and existing.get("refresh_token"):
+            refresh_token = existing["refresh_token"]
+        else:
+            raise ValueError("Google did not return a long-lived sign-in. Remove NextMate Clipz's access in your Google account and connect again.")
+
+    snippet = item.get("snippet", {})
+    stats = item.get("statistics", {})
+    custom_url = snippet.get("customUrl", "")
+    subs = stats.get("subscriberCount", "")
+    if custom_url and subs:
+        detail = f"{custom_url} • {subs} subscribers"
+    elif custom_url:
+        detail = custom_url
+    elif subs:
+        detail = f"{subs} subscribers"
+    else:
+        detail = ""
+
+    acc = {"id": aid, "platform": "youtube", "name": snippet.get("title", "YouTube Channel"), "detail": detail,
+           "added": time.time(), "refresh_token": refresh_token, "access_token": access_token,
            "expires": time.time() + tok.get("expires_in", 3600) - 60}
     _put(acc)
     return acc
 
 
 def _yt_token(acc) -> str:
-    if acc.get("expires", 0) > time.time():
+    if acc.get("expires", 0) > time.time() and acc.get("access_token"):
         return acc["access_token"]
+    if not acc.get("refresh_token"):
+        raise RuntimeError(f"No refresh token for YouTube channel {acc.get('name', '')}. Please disconnect and reconnect in Settings.")
     cid, secret = app_keys("google")
-    tok = _check(httpx.post("https://oauth2.googleapis.com/token", data={
+    r = httpx.post("https://oauth2.googleapis.com/token", data={
         "client_id": cid, "client_secret": secret,
-        "refresh_token": acc["refresh_token"], "grant_type": "refresh_token"}, timeout=30),
-        "Refreshing the YouTube sign-in").json()
-    acc.update(access_token=tok["access_token"], expires=time.time() + tok.get("expires_in", 3600) - 60)
+        "refresh_token": acc["refresh_token"], "grant_type": "refresh_token"}, timeout=30)
+    if r.status_code >= 400:
+        try:
+            err = r.json()
+            if err.get("error") == "invalid_grant":
+                raise RuntimeError(f"Your YouTube connection ({acc.get('name', 'channel')}) was revoked or expired. Please reconnect in Settings.")
+        except Exception:
+            pass
+        _check(r, "Refreshing the YouTube sign-in")
+    tok = r.json()
+    acc["access_token"] = tok["access_token"]
+    acc["expires"] = time.time() + tok.get("expires_in", 3600) - 60
+    if tok.get("refresh_token"):
+        acc["refresh_token"] = tok["refresh_token"]
     _put(acc)
     return acc["access_token"]
 
@@ -577,3 +641,39 @@ def tiktok_upload(acc, path: Path, caption: str, privacy: str = "public"):
         acc["detail"] = "Posts are private until this server's TikTok app is reviewed"
         _put(acc)
     return str(ids[0]) if ids else box["publish_id"], url
+
+
+def test_account(aid: str) -> dict:
+    """Test authenticated API access for a connected account."""
+    acc = get(aid)
+    if not acc:
+        raise ValueError("Account not found.")
+    platform = acc.get("platform")
+    if platform == "youtube":
+        token = _yt_token(acc)
+        ch = _check(httpx.get("https://www.googleapis.com/youtube/v3/channels",
+                              params={"part": "snippet,statistics", "mine": "true"},
+                              headers={"Authorization": f"Bearer {token}"}, timeout=30), "Testing YouTube channel").json()
+        if not ch.get("items"):
+            raise ValueError("No YouTube channel found for this account.")
+        item = ch["items"][0]
+        stats = item.get("statistics", {})
+        snippet = item.get("snippet", {})
+        return {
+            "ok": True,
+            "platform": "youtube",
+            "name": snippet.get("title", acc.get("name")),
+            "channel_id": item["id"],
+            "custom_url": snippet.get("customUrl", ""),
+            "subscriber_count": stats.get("subscriberCount", "0"),
+            "video_count": stats.get("videoCount", "0"),
+            "view_count": stats.get("viewCount", "0"),
+        }
+    if platform == "instagram":
+        r = _check(httpx.get(f"{IG}/me", params={"fields": "id,username", "access_token": _ig_token(acc)}, timeout=30), "Testing Instagram")
+        return {"ok": True, "platform": "instagram", "name": r.json().get("username", acc.get("name"))}
+    if platform == "tiktok":
+        info = _tiktok_creator(acc)
+        return {"ok": True, "platform": "tiktok", "name": info.get("creator_username", acc.get("name"))}
+    raise ValueError(f"Unknown platform: {platform}")
+

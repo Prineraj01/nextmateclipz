@@ -1296,6 +1296,15 @@ def remove_account(aid: str):
     return {"ok": True}
 
 
+@app.post("/api/accounts/{aid}/test")
+def test_account(aid: str):
+    try:
+        return accounts.test_account(aid)
+    except Exception as e:
+        raise HTTPException(400, safe.friendly(e, 300))
+
+
+
 # ---------------------------------------------------------------- connecting YouTube, Instagram and TikTok
 # Connect sends the browser to the platform's own sign-in page; the platform sends it back here, and the person lands
 # on Settings, Connected apps, with the account added (or a message saying what went wrong).
