@@ -1,8 +1,11 @@
 """Getting video in: link download, probing, audio extraction, loudness."""
 import contextlib
 import json
+import os
 import re
+import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -12,6 +15,140 @@ import soundfile as sf
 from . import config
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+_ffmpeg_path: str = ""
+_ffprobe_path: str = ""
+
+
+def _add_to_path(dir_path):
+    try:
+        p = str(Path(dir_path).resolve())
+        curr = os.environ.get("PATH", "")
+        if p.lower() not in curr.lower():
+            os.environ["PATH"] = f"{p}{os.pathsep}{curr}"
+    except Exception:
+        pass
+
+
+def find_binary(name: str) -> str:
+    """Find the full path to an executable like ffmpeg or ffprobe, searching PATH, common Windows folders, and project bins."""
+    exe_name = f"{name}.exe" if sys.platform == "win32" and not name.endswith(".exe") else name
+
+    # 1. Direct which search
+    which_path = shutil.which(name) or shutil.which(exe_name)
+    if which_path and Path(which_path).is_file():
+        p = Path(which_path).resolve()
+        _add_to_path(p.parent)
+        return str(p)
+
+    # 2. Check explicit environment variables
+    env_keys = [f"NextMate Clipz_{name.upper()}_PATH", f"{name.upper()}_PATH", "FFMPEG_DIR", "NextMate Clipz_FFMPEG_DIR"]
+    for k in env_keys:
+        val = os.environ.get(k, "").strip()
+        if val:
+            p = Path(val)
+            if p.is_file():
+                _add_to_path(p.parent)
+                return str(p.resolve())
+            if (p / exe_name).is_file():
+                _add_to_path(p)
+                return str((p / exe_name).resolve())
+
+    # 3. Project-local directories
+    local_dirs = [
+        config.DATA_DIR / "bin",
+        config.DATA_DIR,
+        config.ROOT / "bin",
+        config.ROOT,
+        Path(sys.prefix) / "Scripts",
+        Path(sys.prefix) / "bin",
+    ]
+
+    # 4. Windows-specific standard installation locations
+    if sys.platform == "win32":
+        local_app_data = Path(os.environ.get("LOCALAPPDATA", "C:/Users/Default/AppData/Local"))
+        user_profile = Path(os.environ.get("USERPROFILE", "C:/Users/Default"))
+        program_data = Path(os.environ.get("ProgramData", "C:/ProgramData"))
+        prog_files = Path(os.environ.get("ProgramFiles", "C:/Program Files"))
+        prog_files_x86 = Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)"))
+
+        local_dirs.extend([
+            local_app_data / "Microsoft" / "WinGet" / "Links",
+            program_data / "chocolatey" / "bin",
+            user_profile / "scoop" / "shims",
+            user_profile / "scoop" / "apps" / "ffmpeg" / "current" / "bin",
+            Path("C:/ffmpeg/bin"),
+            Path("C:/ffmpeg"),
+            prog_files / "ffmpeg" / "bin",
+            prog_files / "ffmpeg",
+            prog_files_x86 / "ffmpeg" / "bin",
+        ])
+
+        winget_pkg = local_app_data / "Microsoft" / "WinGet" / "Packages"
+        if winget_pkg.is_dir():
+            try:
+                for candidate in winget_pkg.glob(f"**/{exe_name}"):
+                    if candidate.is_file():
+                        _add_to_path(candidate.parent)
+                        return str(candidate.resolve())
+            except Exception:
+                pass
+
+    for d in local_dirs:
+        try:
+            candidate = d / exe_name
+            if candidate.is_file():
+                _add_to_path(d)
+                return str(candidate.resolve())
+        except Exception:
+            pass
+
+    # 5. Check if imageio_ffmpeg is installed in python
+    if name == "ffmpeg":
+        try:
+            import imageio_ffmpeg
+            img_exe = imageio_ffmpeg.get_ffmpeg_exe()
+            if img_exe and Path(img_exe).is_file():
+                _add_to_path(Path(img_exe).parent)
+                return str(Path(img_exe).resolve())
+        except Exception:
+            pass
+
+    return name
+
+
+def ffmpeg_exe() -> str:
+    global _ffmpeg_path
+    if not _ffmpeg_path or not Path(_ffmpeg_path).is_file():
+        _ffmpeg_path = find_binary("ffmpeg")
+    return _ffmpeg_path
+
+
+def ffprobe_exe() -> str:
+    global _ffprobe_path
+    if not _ffprobe_path or not Path(_ffprobe_path).is_file():
+        _ffprobe_path = find_binary("ffprobe")
+    return _ffprobe_path
+
+
+def has_ffmpeg() -> bool:
+    f, p = ffmpeg_exe(), ffprobe_exe()
+    return bool(f and Path(f).is_file() and p and Path(p).is_file())
+
+
+def check_ffmpeg_startup():
+    """Warn in server logs if ffmpeg or ffprobe is not installed."""
+    if not has_ffmpeg():
+        print("\n" + "=" * 76)
+        print(" [WARNING] ffmpeg or ffprobe was NOT found on this system!")
+        print(" NextMate Clipz requires ffmpeg to process, download, cut and caption videos.")
+        print(" On other computers, missing ffmpeg causes: [WinError 2] The system cannot find the file specified")
+        print("\n TO FIX THIS ON WINDOWS:")
+        print("   Option 1: Run 'python -m studio.fetch_ffmpeg' in your terminal")
+        print("   Option 2: Run 'winget install Gyan.FFmpeg' in PowerShell")
+        print("   Option 3: Download from https://ffmpeg.org and add its bin folder to PATH")
+        print("=" * 76 + "\n")
+
 
 # ---------------------------------------------------------------- when YouTube refuses this server
 # YouTube sometimes refuses a server's downloads altogether ("sign in to confirm you're not a bot"). It is a
@@ -78,13 +215,28 @@ def site_allowed(url: str) -> bool:
 
 
 def run(cmd, cwd=None, timeout=3600):
+    cmd = list(cmd)
+    first = str(cmd[0]).lower()
+    if first == "ffmpeg" or first.endswith("ffmpeg.exe"):
+        cmd[0] = ffmpeg_exe()
+    elif first == "ffprobe" or first.endswith("ffprobe.exe"):
+        cmd[0] = ffprobe_exe()
+
+    bin_name = Path(str(cmd[0])).name
     try:
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
                            errors="replace", creationflags=NO_WINDOW, timeout=timeout)
+    except FileNotFoundError as e:
+        raise RuntimeError(
+            f"'{bin_name}' is required but was not found on this computer. "
+            f"NextMate Clipz requires ffmpeg and ffprobe to process video. "
+            f"To fix this, run 'python -m studio.fetch_ffmpeg' or 'winget install Gyan.FFmpeg' in PowerShell "
+            f"and restart NextMate Clipz."
+        ) from e
     except subprocess.TimeoutExpired:
-        raise RuntimeError(f"{Path(str(cmd[0])).name} took too long and was stopped.")
+        raise RuntimeError(f"{bin_name} took too long and was stopped.")
     if p.returncode != 0:
-        raise RuntimeError(f"{Path(str(cmd[0])).name} failed: {p.stderr[-1500:]}")
+        raise RuntimeError(f"{bin_name} failed: {p.stderr[-1500:]}")
     return p.stdout
 
 
@@ -97,10 +249,14 @@ class _Quiet:
 
 def _ydl(opts):
     import yt_dlp
+    extra = {}
+    f_exe = ffmpeg_exe()
+    if Path(f_exe).is_file():
+        extra["ffmpeg_location"] = str(Path(f_exe).parent)
     # a channel or playlist link is answered as "a list" straight away, never walked video by video
     return yt_dlp.YoutubeDL({"noplaylist": True, "quiet": True, "no_warnings": True, "logger": _Quiet(),
                              "extract_flat": "in_playlist", "playlistend": 1, "socket_timeout": 20,
-                             "concurrent_fragment_downloads": 4, **opts})
+                             "concurrent_fragment_downloads": 4, **extra, **opts})
 
 
 def _video_format(height):

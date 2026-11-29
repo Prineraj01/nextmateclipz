@@ -5,6 +5,7 @@ A short map for contributors and AI coding assistants.
 ## Run and test
 
 - Run: `python -m studio.server` (settings from `.env`; see `.env.example`). Needs Python 3.10+ and `ffmpeg`.
+- ffmpeg (if missing): `python -m studio.fetch_ffmpeg` (or `winget install Gyan.FFmpeg` on Windows).
 - Speech model, once: `python -m studio.fetch_model`.
 - Tests: `python tests/run.py`. It starts a throwaway copy on a spare port with an empty data folder. Run it
   before and after any change to `studio/`. No keys needed.

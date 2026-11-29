@@ -46,7 +46,7 @@ def _model_files(d) -> dict:
         names = {p: d / (f"{p}.{k}.onnx" if k else f"{p}.onnx") for p in ("encoder", "decoder", "joiner")}
         if all(f.is_file() for f in names.values()):
             return {p: str(f) for p, f in names.items()}
-    raise FileNotFoundError(f"No speech model files in {d}")
+    raise RuntimeError(f"Speech model is missing in {d}. Run 'python -m studio.fetch_model' in your terminal to download it.")
 
 
 def _new():

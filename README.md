@@ -23,7 +23,7 @@ creator's live stream and clip the highlights while the stream is still running.
 
 ## Quick start
 
-You need Python 3.10 or newer and `ffmpeg` on your PATH.
+You need Python 3.10 or newer and `ffmpeg` on your PATH (or run `python -m studio.fetch_ffmpeg` on Windows).
 
 ```bash
 git clone <this repository> NextMate Clipz
@@ -37,9 +37,10 @@ cd NextMate Clipz
 pip install -r requirements.txt
 ```
 
-Download the speech model once (about 480 MB) and start the server:
+Download ffmpeg (if not already on your system) and the speech model once:
 
 ```bash
+python -m studio.fetch_ffmpeg
 python -m studio.fetch_model
 ```
 

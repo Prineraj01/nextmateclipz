@@ -177,7 +177,7 @@ class Session:
             with self.lock:
                 self.seg_clock = max(self.seg_clock, self.samples / SR)
             p = f"p{self.part:02d}"
-            cmd = ["ffmpeg", "-v", "error", "-reconnect", "1", "-reconnect_streamed", "1",
+            cmd = [media.ffmpeg_exe(), "-v", "error", "-reconnect", "1", "-reconnect_streamed", "1",
                    "-reconnect_delay_max", "10"]
             for u in info["urls"]:
                 cmd += ["-i", u]
@@ -187,8 +187,15 @@ class Session:
                     "-segment_list_type", "csv", f"{p}_%05d.ts",
                     "-map", a_in, "-vn", "-ac", "1", "-ar", str(SR), "-f", "s16le", "pipe:1"]
             with open(self.dir / "ffmpeg.log", "ab") as errlog:
-                self.proc = subprocess.Popen(cmd, cwd=self.buf, stdout=subprocess.PIPE, stderr=errlog,
-                                             creationflags=media.NO_WINDOW)
+                try:
+                    self.proc = subprocess.Popen(cmd, cwd=self.buf, stdout=subprocess.PIPE, stderr=errlog,
+                                                 creationflags=media.NO_WINDOW)
+                except FileNotFoundError as e:
+                    raise RuntimeError(
+                        "ffmpeg was not found on this computer. NextMate Clipz requires ffmpeg for live recording. "
+                        "To fix this, run 'python -m studio.fetch_ffmpeg' or 'winget install Gyan.FFmpeg' in PowerShell "
+                        "and restart NextMate Clipz."
+                    ) from e
                 got = 0
                 while True:
                     data = self.proc.stdout.read(SR * 2)  # one second of 16-bit mono
